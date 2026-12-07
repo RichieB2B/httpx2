@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import platform
 import ssl
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -86,8 +87,10 @@ def test_default_ssl_context_linux_verify_flags(monkeypatch: pytest.MonkeyPatch)
 
     context = httpx2.create_ssl_context()
 
-    assert context.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN
-    assert context.verify_flags & ssl.VERIFY_X509_STRICT
+    # Match `ssl.create_default_context()`, which sets these flags only on Python 3.13+.
+    expected = sys.version_info >= (3, 13)
+    assert bool(context.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN) == expected
+    assert bool(context.verify_flags & ssl.VERIFY_X509_STRICT) == expected
 
 
 def test_create_ssl_context_verify_str(cert_pem_file: str) -> None:
